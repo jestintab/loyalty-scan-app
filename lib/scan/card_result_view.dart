@@ -34,11 +34,20 @@ class CardResultView extends ConsumerWidget {
           Text(card.userEmail!, style: Theme.of(context).textTheme.bodySmall),
         const SizedBox(height: 20),
         switch (card.templateType) {
+          // Only templates the mall switched on carry offers. Without them a
+          // cashier has nothing to do with this card.
+          'membership' when cashier && !card.memberOffers => const MessageView(
+            icon: Icons.block,
+            title: "This card can't be redeemed here.",
+            detail: "Member offers aren't turned on for this card.",
+          ),
           'membership' => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const MemberRedeemAction(),
-              const Divider(height: 32),
+              if (card.memberOffers) ...[
+                const MemberRedeemAction(),
+                const Divider(height: 32),
+              ],
               if (card.checkIn != null && !cashier) ...[
                 CheckInActions(card: card),
                 const Divider(height: 32),

@@ -17,26 +17,30 @@ import '../support/fake_api_client.dart';
 
 /// Mall member offers: Redeem on a membership card shows a one-time code, and a
 /// shop cashier sees nothing but that.
-LoyaltyCard base({required String type, CheckInSummary? checkIn}) =>
-    LoyaltyCard(
-      cardId: 'ABC1234567',
-      businessId: 'mall',
-      userName: 'Sara',
-      userEmail: null,
-      userPhone: null,
-      templateType: type,
-      stampCount: 0,
-      rewardsAvailable: 0,
-      stampsRequired: type == 'reward' ? 10 : 0,
-      rewardDescription: '',
-      businessName: 'Pearl Mall',
-      pointsBalance: 0,
-      pointsExpiry: null,
-      membershipNumber: type == 'membership' ? 'PC-10482' : null,
-      membershipCategory: null,
-      membershipExpiry: null,
-      checkIn: checkIn,
-    );
+LoyaltyCard base({
+  required String type,
+  CheckInSummary? checkIn,
+  bool memberOffers = true,
+}) => LoyaltyCard(
+  cardId: 'ABC1234567',
+  businessId: 'mall',
+  userName: 'Sara',
+  userEmail: null,
+  userPhone: null,
+  templateType: type,
+  stampCount: 0,
+  rewardsAvailable: 0,
+  stampsRequired: type == 'reward' ? 10 : 0,
+  rewardDescription: '',
+  businessName: 'Pearl Mall',
+  pointsBalance: 0,
+  pointsExpiry: null,
+  membershipNumber: type == 'membership' ? 'PC-10482' : null,
+  membershipCategory: null,
+  membershipExpiry: null,
+  checkIn: checkIn,
+  memberOffers: type == 'membership' && memberOffers,
+);
 
 final redemption = MemberRedemption(
   code: 'K7M4X',
@@ -172,6 +176,36 @@ void main() {
     expect(find.text('Check in'), findsNothing);
     expect(find.text('Renew'), findsNothing);
     expect(find.text('Renew for'), findsNothing);
+  });
+
+  testWidgets('a membership card without member offers has no Redeem', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      base(type: 'membership', checkIn: visits, memberOffers: false),
+    );
+
+    expect(find.widgetWithText(FilledButton, 'Redeem'), findsNothing);
+    expect(find.text('Check in'), findsOneWidget);
+    expect(find.text('Renew'), findsOneWidget);
+  });
+
+  testWidgets("a cashier is told a card without member offers can't be used", (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      base(type: 'membership', checkIn: visits, memberOffers: false),
+      cashier: true,
+    );
+
+    expect(find.text("This card can't be redeemed here."), findsOneWidget);
+    expect(
+      find.text("Member offers aren't turned on for this card."),
+      findsOneWidget,
+    );
+    expect(find.byType(FilledButton), findsNothing);
   });
 
   testWidgets("a cashier scanning another card type is told it can't be used", (

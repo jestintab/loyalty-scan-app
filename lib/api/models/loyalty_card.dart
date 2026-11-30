@@ -24,6 +24,7 @@ class LoyaltyCard {
     this.services = const [],
     this.checkIn,
     this.pointsProgram,
+    this.memberOffers = false,
   });
 
   final String cardId;
@@ -58,6 +59,10 @@ class LoyaltyCard {
   /// Membership cards only; null on every other card and on older APIs.
   final CheckInSummary? checkIn;
 
+  /// Mall member offers: true only on a membership card whose template has
+  /// offers switched on. The Redeem button shows only then.
+  final bool memberOffers;
+
   /// Points cards with a program; null for manual points cards, every other
   /// type and older APIs.
   final PointsProgramView? pointsProgram;
@@ -88,6 +93,7 @@ class LoyaltyCard {
     services: services,
     checkIn: checkIn,
     pointsProgram: pointsProgram,
+    memberOffers: memberOffers,
   );
 
   LoyaltyCard withPointsState({
@@ -114,6 +120,7 @@ class LoyaltyCard {
     services: services,
     checkIn: checkIn,
     pointsProgram: pointsProgram ?? this.pointsProgram,
+    memberOffers: memberOffers,
   );
 
   LoyaltyCard withMembershipState({
@@ -140,6 +147,7 @@ class LoyaltyCard {
     services: services,
     checkIn: checkIn,
     pointsProgram: pointsProgram,
+    memberOffers: memberOffers,
   );
 
   /// A copy carrying what a service action returned: every service's counts,
@@ -168,6 +176,7 @@ class LoyaltyCard {
     services: services,
     checkIn: checkIn,
     pointsProgram: pointsProgram,
+    memberOffers: memberOffers,
   );
 
   LoyaltyCard withCheckIn(CheckInSummary summary) => LoyaltyCard(
@@ -190,6 +199,7 @@ class LoyaltyCard {
     services: services,
     checkIn: summary,
     pointsProgram: pointsProgram,
+    memberOffers: memberOffers,
   );
 
   factory LoyaltyCard.fromJson(Map<String, dynamic> json) {
@@ -215,6 +225,7 @@ class LoyaltyCard {
       services: _services(json['services']),
       checkIn: CheckInSummary.fromJson(json['checkIn']),
       pointsProgram: PointsProgramView.fromJson(json['pointsProgram']),
+      memberOffers: json['memberOffers'] == true,
     );
   }
 }
