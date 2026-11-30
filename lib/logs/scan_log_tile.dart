@@ -17,10 +17,13 @@ class ScanLogTile extends StatelessWidget {
         entry.type == ScanLogType.redemption ||
         entry.type == ScanLogType.pointsRedeem;
     final checkedIn = entry.type == ScanLogType.checkIn;
+    final offer = entry.type == ScanLogType.offerRedeem;
     final staff = entry.staffName != null ? ' · ${entry.staffName}' : '';
     return ListTile(
       leading: Icon(
-        redeemed
+        offer
+            ? Icons.local_offer_outlined
+            : redeemed
             ? Icons.redeem
             : checkedIn
             ? Icons.login
@@ -32,6 +35,8 @@ class ScanLogTile extends StatelessWidget {
       subtitle: Text(
         entry.isPoints
             ? '${describePoints(entry)} · ${entry.stampsBefore} → ${entry.stampsAfter} pts$staff'
+            : offer
+            ? 'Offer redeemed$staff'
             : checkedIn
             ? 'Checked in${entry.staffName != null ? ' · ${entry.staffName}' : ''}'
             : '${redeemed ? 'Reward redeemed' : '+${entry.stampsAdded} stamps'}'

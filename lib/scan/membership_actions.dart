@@ -12,6 +12,7 @@ class MembershipActions extends ConsumerStatefulWidget {
     super.key,
     required this.card,
     this.showError = true,
+    this.canRenew = true,
   });
 
   final LoyaltyCard card;
@@ -20,6 +21,9 @@ class MembershipActions extends ConsumerStatefulWidget {
   /// state holds one error for both, and it is shown once, up there, so a
   /// failed check-in is not read as a failed renewal (or missed below it).
   final bool showError;
+
+  /// False for a shop cashier, who may only redeem member offers.
+  final bool canRenew;
 
   @override
   ConsumerState<MembershipActions> createState() => _MembershipActionsState();
@@ -53,35 +57,38 @@ class _MembershipActionsState extends ConsumerState<MembershipActions> {
               : 'Expires ${_formatDate(card.membershipExpiry!)}',
           style: theme.textTheme.bodyMedium,
         ),
-        const SizedBox(height: 24),
-        Text('Renew for', style: theme.textTheme.labelLarge),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final months in _options)
-              ChoiceChip(
-                label: Text('$months months'),
-                selected: _months == months,
-                onSelected: (_) => setState(() => _months = months),
-              ),
-          ],
-        ),
-        const SizedBox(height: 16),
-        AsyncButton(
-          label: 'Renew',
-          busy: busy,
-          onPressed: () => runCardAction(
-            context,
-            ref,
-            cardId: widget.card.cardId,
-            action: CardAction.membership,
-            proceedLabel: 'Renew anyway',
-            run: () => ref.read(scanProvider.notifier).renewMembership(_months),
-            confirmation: (_) =>
-                'Membership renewed by $_months month${_months == 1 ? '' : 's'}.',
+        if (widget.canRenew) ...[
+          const SizedBox(height: 24),
+          Text('Renew for', style: theme.textTheme.labelLarge),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final months in _options)
+                ChoiceChip(
+                  label: Text('$months months'),
+                  selected: _months == months,
+                  onSelected: (_) => setState(() => _months = months),
+                ),
+            ],
           ),
-        ),
+          const SizedBox(height: 16),
+          AsyncButton(
+            label: 'Renew',
+            busy: busy,
+            onPressed: () => runCardAction(
+              context,
+              ref,
+              cardId: widget.card.cardId,
+              action: CardAction.membership,
+              proceedLabel: 'Renew anyway',
+              run: () =>
+                  ref.read(scanProvider.notifier).renewMembership(_months),
+              confirmation: (_) =>
+                  'Membership renewed by $_months month${_months == 1 ? '' : 's'}.',
+            ),
+          ),
+        ],
         if (widget.showError && error != null) ...[
           const SizedBox(height: 12),
           Text(error, style: TextStyle(color: theme.colorScheme.error)),

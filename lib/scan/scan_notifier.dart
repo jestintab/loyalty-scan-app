@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../api/api_client.dart';
 import '../api/api_exception.dart';
 import '../api/models/loyalty_card.dart';
+import '../api/models/member_redemption.dart';
 import '../auth/auth_notifier.dart';
 import 'card_id_parser.dart';
 import 'recent_actions.dart';
@@ -349,6 +350,34 @@ class ScanNotifier extends Notifier<ScanState> {
           .record(updated.cardId, CardAction.membership);
       state = ScanFound(updated);
       return updated;
+    } on ApiException catch (e) {
+      await ref.read(authProvider.notifier).handleApiError(e);
+      state = ScanFound(current.card, actionError: e.message);
+      return null;
+    }
+  }
+
+  /// Redeems the shop's member offer on the membership card on screen. Null
+  /// when refused; the refusal is then on the card, like every other action.
+  Future<MemberRedemption?> redeemMemberOffer() async {
+    final current = state;
+    if (current is! ScanFound || current.busy) return null;
+    final businessId = ref.read(businessIdProvider);
+    if (businessId == null) {
+      state = const ScanFailed('No shop selected. Sign in again.');
+      return null;
+    }
+
+    state = current.copyWith(busy: true);
+    try {
+      final result = await ref
+          .read(apiClientProvider)
+          .redeemMemberOffer(
+            cardId: current.card.cardId,
+            businessId: businessId,
+          );
+      state = ScanFound(current.card);
+      return result;
     } on ApiException catch (e) {
       await ref.read(authProvider.notifier).handleApiError(e);
       state = ScanFound(current.card, actionError: e.message);
