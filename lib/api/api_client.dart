@@ -7,6 +7,7 @@ import '../auth/auth_notifier.dart';
 import 'api_exception.dart';
 import 'models/check_in_summary.dart';
 import 'models/loyalty_card.dart';
+import 'models/member_redemption.dart';
 import 'models/scan_log_entry.dart';
 import 'models/session.dart';
 
@@ -83,6 +84,13 @@ abstract class ApiClient {
   });
 
   Future<CheckInSummary> checkIn({
+    required String cardId,
+    required String businessId,
+  });
+
+  /// Redeems the cashier's shop offer on a membership card. The answer's code
+  /// is also pushed to the member's phone.
+  Future<MemberRedemption> redeemMemberOffer({
     required String cardId,
     required String businessId,
   });
@@ -332,6 +340,19 @@ class HttpApiClient implements ApiClient {
     );
     return CheckInSummary.fromJson(json['checkIn']) ??
         const CheckInSummary(visits: 0, lastCheckInAt: null);
+  }
+
+  @override
+  Future<MemberRedemption> redeemMemberOffer({
+    required String cardId,
+    required String businessId,
+  }) async {
+    final json = await _send(
+      'POST',
+      _uri(['api', 'passes', 'membership', cardId, 'redeem']),
+      body: {'businessId': businessId},
+    );
+    return MemberRedemption.fromJson(json);
   }
 
   @override

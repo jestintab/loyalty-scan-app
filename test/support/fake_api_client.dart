@@ -2,6 +2,7 @@ import 'package:qwallet_scan/api/models/check_in_summary.dart';
 import 'package:qwallet_scan/api/api_client.dart';
 import 'package:qwallet_scan/api/api_exception.dart';
 import 'package:qwallet_scan/api/models/loyalty_card.dart';
+import 'package:qwallet_scan/api/models/member_redemption.dart';
 import 'package:qwallet_scan/api/models/scan_log_entry.dart';
 import 'package:qwallet_scan/api/models/session.dart';
 import 'package:qwallet_scan/auth/token_store.dart';
@@ -25,6 +26,7 @@ class FakeApiClient implements ApiClient {
   PointsResult? pointsResult;
   MembershipResult? membershipResult;
   CheckInSummary? checkInResult;
+  MemberRedemption? redemptionResult;
 
   final List<ScanLogPage> logPages = [];
   ApiException? logError;
@@ -185,6 +187,17 @@ class FakeApiClient implements ApiClient {
     await _wait();
     if (actionError != null) throw actionError!;
     return checkInResult!;
+  }
+
+  @override
+  Future<MemberRedemption> redeemMemberOffer({
+    required String cardId,
+    required String businessId,
+  }) async {
+    actions.add('redeemMemberOffer');
+    await _wait();
+    if (actionError != null) throw actionError!;
+    return redemptionResult!;
   }
 
   @override
