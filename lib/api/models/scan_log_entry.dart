@@ -2,6 +2,7 @@ enum ScanLogType {
   stamp,
   redemption,
   checkIn,
+  offerRedeem,
   pointsEarn,
   pointsRedeem,
   pointsAdjust,
@@ -50,6 +51,7 @@ class ScanLogEntry {
     type: switch (json['type']) {
       'redemption' => ScanLogType.redemption,
       'check_in' => ScanLogType.checkIn,
+      'redeem_offer' => ScanLogType.offerRedeem,
       'points_earn' => ScanLogType.pointsEarn,
       'points_redeem' => ScanLogType.pointsRedeem,
       'points_adjust' => ScanLogType.pointsAdjust,

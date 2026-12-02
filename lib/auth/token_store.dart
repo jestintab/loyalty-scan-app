@@ -13,6 +13,7 @@ class StoredAuth {
     required this.role,
     required this.businessIds,
     required this.businessId,
+    this.cashier = false,
   });
 
   final String token;
@@ -23,12 +24,16 @@ class StoredAuth {
   /// The business chosen for this session. Null only while the picker is up.
   final String? businessId;
 
+  /// A shop cashier session (see Session.cashier).
+  final bool cashier;
+
   StoredAuth withBusiness(String id) => StoredAuth(
     token: token,
     name: name,
     role: role,
     businessIds: businessIds,
     businessId: id,
+    cashier: cashier,
   );
 
   Map<String, dynamic> toJson() => {
@@ -37,6 +42,7 @@ class StoredAuth {
     'role': role,
     'businessIds': businessIds,
     'businessId': businessId,
+    'cashier': cashier,
   };
 
   factory StoredAuth.fromJson(Map<String, dynamic> json) => StoredAuth(
@@ -47,6 +53,7 @@ class StoredAuth {
         .map((e) => e as String)
         .toList(),
     businessId: json['businessId'] as String?,
+    cashier: json['cashier'] == true,
   );
 }
 

@@ -144,6 +144,20 @@ void main() {
       expect(card.membershipNumber, 'MBR-0007');
       expect(card.membershipCategory, 'Gold');
       expect(card.membershipExpiry, DateTime.utc(2027, 1, 31));
+      // No memberOffers in the response (an older API): no Redeem.
+      expect(card.memberOffers, isFalse);
+    });
+
+    test('reads memberOffers', () {
+      final card = LoyaltyCard.fromJson({
+        'cardId': 'M1',
+        'businessId': 'mall',
+        'templateType': 'membership',
+        'memberOffers': true,
+        'merchantData': <String, dynamic>{},
+      });
+
+      expect(card.memberOffers, isTrue);
     });
   });
 

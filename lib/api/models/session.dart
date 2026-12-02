@@ -7,6 +7,7 @@ class Session {
     required this.name,
     required this.role,
     required this.businessIds,
+    this.cashier = false,
   });
 
   final String token;
@@ -22,6 +23,11 @@ class Session {
   /// unlink a staff member from their last shop.
   final List<String> businessIds;
 
+  /// A shop cashier: may look up cards and redeem member offers, nothing
+  /// else. The API refuses everything else for this session anyway; the app
+  /// hides what would only fail.
+  final bool cashier;
+
   factory Session.fromJson(Map<String, dynamic> json) {
     final user = (json['user'] as Map).cast<String, dynamic>();
     return Session(
@@ -33,6 +39,7 @@ class Session {
       businessIds: ((user['businessIds'] as List?) ?? const [])
           .map((e) => e as String)
           .toList(),
+      cashier: user['cashier'] == true,
     );
   }
 }

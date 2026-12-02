@@ -125,6 +125,7 @@ class AuthNotifier extends Notifier<AuthState> {
         name: session.name,
         role: session.role,
         businessIds: session.businessIds,
+        cashier: session.cashier,
         businessId: businessId,
       );
       await _store.write(updated);
@@ -175,6 +176,7 @@ class AuthNotifier extends Notifier<AuthState> {
         name: session.name,
         role: session.role,
         businessIds: session.businessIds,
+        cashier: session.cashier,
         businessId: single,
       );
       await _store.write(auth);
@@ -249,4 +251,11 @@ final authProvider = NotifierProvider<AuthNotifier, AuthState>(
 final businessIdProvider = Provider<String?>((ref) {
   final state = ref.watch(authProvider);
   return state is AuthSignedIn ? state.auth.businessId : null;
+});
+
+/// True for a shop cashier: the scan screen then offers only Redeem on
+/// membership cards.
+final isCashierProvider = Provider<bool>((ref) {
+  final state = ref.watch(authProvider);
+  return state is AuthSignedIn && state.auth.cashier;
 });
